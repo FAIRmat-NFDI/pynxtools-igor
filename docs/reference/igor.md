@@ -2,6 +2,16 @@
 
 The igor reader allows reading data from Wavemetrics Igor Pro `.ibw` "binary wave" files and `.pxp` "packed experiment" files. These two modes of operation are mutually exclusive, i.e. you can either pass one or multiple ibw files, or one pxp file. The behavior of the reader is controlled via two config files: `config.json` defines the assignment to nexus class paths, whereas `entries.yaml.entry` defines which data to read from the source file(s). Here we explain several examples how to use the reader. These examples convert to the nexus class `NXroot`, the most generic Nexus class, but any other NeXus application definition can also be used.
 
+## How the files are read
+
+When you start a conversion, pynxtools looks at each input file and chooses the parser that can read it. For `.ibw` and `.pxp` files, the parser does not rely on the file extension alone: it also checks that the file really starts like an Igor file. This way, a file that only has the right extension is not read by mistake.
+
+Entry files (`.entry`) are read by a parser of their own. An entry file only describes how the waves of the `.ibw` or `.pxp` files are put into NeXus entries. For this reason, it always needs at least one of these files in the same conversion and cannot be converted on its own.
+
+If no parser can read one of your files, the conversion stops with an error. For each parser, the error explains why it did not accept the file, which helps you find out what is wrong with it. If you would rather skip such files, add `--skip-unsupported` to the command. The conversion then goes on and only gives a warning for each file that it skips.
+
+Each conversion uses exactly one config file (`.json`), so give only one. If you also give an ELN file (`.yaml`), its values are used wherever the config file asks for them with `@eln`. Finally, each NeXus entry notes in its `conversion` group which parser read its file, for example "Read with IbwParser.".
+
 ## Convert from ``.ibw`` Igor binary wave files
 The conversion from `.ibw` files does not require the definition of an entry file. In that case, each ibw file generates an entry with the filename (excluding ".ibw") as entry name. Axis data as well as units are read from the ibw wave information (internal wave scaling), and named `axis0` to `axis3`. These are available via the `@data` mechanism. Wave notes are parsed and split according to a `key=value\\n` schema, and are available vie the `@attrs` mechanism.
 
