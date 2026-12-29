@@ -184,7 +184,7 @@ def _ibw_entries(*files: Path) -> set[str]:
     """Read the given ibw files with the igor reader and return the entry names."""
     reader = READER_CLASS()
     reader.read(template=Template(), file_paths=tuple(str(f) for f in files))
-    return set(reader.entries)
+    return set(reader.get_entry_names())
 
 
 def _copy_example_ibw(*targets: Path) -> list[Path]:
